@@ -7,7 +7,7 @@ trigger: none
 pr: none
 
 schedules:
-  - cron: "23 7 1 * *" # 1st of every month, 07:23 UTC
+  - cron: "0 8 1 * *" # 1st of every month, 08:00 UTC
     displayName: Monthly azurerm check
     branches:
       include: [main]
