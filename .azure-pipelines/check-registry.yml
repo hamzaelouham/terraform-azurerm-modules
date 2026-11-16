@@ -110,9 +110,11 @@ jobs:
     condition: and(always(), ne(dependencies.check.outputs['outputs.new_version'], ''), eq(dependencies.check.outputs['existing.pr_exists'], 'false'))
     timeoutInMinutes: 30
     variables:
-      # Defined before the group, so it is empty rather than the literal "$(OPENAI_BASE_URL)"
-      # when the group doesn't set it.
+      # Defined before the group, so each is empty rather than the literal "$(NAME)" when
+      # the group doesn't set it, and the agent stops with a clear error.
       - name: OPENAI_BASE_URL
+        value: ""
+      - name: AI_AGENT_MODEL
         value: ""
       - group: azurerm-upgrade-agent
       - name: REVIEWED
@@ -141,8 +143,12 @@ jobs:
         displayName: Verify before the agent
       - script: python ai-agent/main.py "$REVIEWED" "$VERSION" "$MAJOR_BUMP"
         displayName: Run the agent
+        # Mapped explicitly: Azure leaves secret and Key Vault-linked variables out of
+        # the environment otherwise.
         env:
           OPENAI_API_KEY: $(OPENAI_API_KEY)
+          AI_AGENT_MODEL: $(AI_AGENT_MODEL)
+          OPENAI_BASE_URL: $(OPENAI_BASE_URL)
       # No key here: this result, not the agent's own account, goes in the PR. It runs where
       # agent-written HCL already ran, so the PR's own build validation is the one to trust.
       - script: sh scripts/verify.sh > verify-final.txt 2>&1 || true
